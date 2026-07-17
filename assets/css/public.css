@@ -1,0 +1,330 @@
+.wpcpd-wrapper {
+    margin: 1.5rem 0;
+}
+
+.wpcpd-title {
+    margin-top: 0;
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+}
+
+.wpcpd-subscribe-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.wpcpd-input-group {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    position: relative;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid #d1d5db;
+    transition: border-color 0.2s ease;
+    padding: 4px;
+    height: 54px;
+}
+
+.wpcpd-input-group:focus-within {
+    border-color: #111827;
+    background: #ffffff;
+}
+
+.wpcpd-input-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    justify-content: flex-end;
+}
+
+.wpcpd-wrap-email {
+    flex: 1;
+    min-width: 0;
+}
+
+.wpcpd-wrap-price {
+    width: 90px;
+    border-left: 1px solid #e2e8f0;
+}
+
+.wpcpd-input-wrap label {
+    position: absolute;
+    top: 6px;
+    left: 12px;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #94a3b8;
+    font-weight: 700;
+    pointer-events: none;
+    line-height: 1;
+}
+
+.wpcpd-input-email, 
+.wpcpd-input-price {
+    width: 100% !important;
+    padding: 14px 12px 6px 12px !important;
+    border: none !important;
+    background: transparent !important;
+    font-size: 14px !important;
+    color: #1e293b;
+    margin: 0 !important;
+    box-shadow: none !important;
+    height: 100% !important;
+}
+
+.wpcpd-input-price {
+    padding-left: 10px !important;
+    -moz-appearance: textfield;
+}
+
+.wpcpd-input-price::-webkit-outer-spin-button,
+.wpcpd-input-price::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.wpcpd-input-email:focus,
+.wpcpd-input-price:focus {
+    outline: none !important;
+}
+
+.wpcpd-submit-button {
+    background-color: #111827 !important;
+    color: #ffffff !important;
+    padding: 0 1.25rem !important;
+    border-radius: 6px !important;
+    font-weight: 600 !important;
+    font-size: 13px !important;
+    height: 46px !important;
+    transition: all 0.2s ease-in-out !important;
+    border: none !important;
+    cursor: pointer !important;
+    white-space: nowrap;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    margin-left: 4px;
+}
+
+.wpcpd-unsubscribe-button {
+    background: none;
+    border: none;
+    padding: 0;
+    margin-left: 10px;
+    color: #64748b;
+    text-decoration: underline;
+    font-size: 0.9em;
+    font-weight: 500;
+    cursor: pointer;
+    vertical-align: baseline;
+    display: inline-flex;
+    align-items: center;
+    transition: color 0.2s;
+}
+
+.wpcpd-submit-button:hover {
+    background-color: #374151 !important;
+}
+
+.wpcpd-unsubscribe-button:hover {
+    color: #ef4444;
+}
+
+.wpcpd-unsubscribe-button span {
+    line-height: 1;
+}
+
+.wpcpd-submit-button:disabled,
+.wpcpd-unsubscribe-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.wpcpd-submit-button.loading svg,
+.wpcpd-submit-button.loading span,
+.wpcpd-unsubscribe-button.loading svg,
+.wpcpd-unsubscribe-button.loading span {
+    display: none !important;
+}
+
+.wpcpd-submit-button.loading::after,
+.wpcpd-unsubscribe-button.loading::after {
+    content: "";
+    width: 14px;
+    height: 14px;
+    margin-left: 5px;
+    border: 2px solid #64748b;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: wpcpd-spin 0.6s linear infinite;
+}
+
+.wpcpd-unsubscribe-button.loading span {
+    display: none !important;
+}
+
+@media screen and (max-width: 480px) {
+    .wpcpd-fields-row {
+        flex-direction: column;
+    }
+}
+
+@keyframes wpcpd-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.wpcpd-message {
+    padding: 0.875rem 1rem;
+    border-radius: 8px;
+    font-size: 0.9375rem;
+    display: flex;
+    align-items: center;
+    border: 1px solid #d1d5db;
+    background: #ffffff;
+    min-height: 48px;
+    position: relative;
+}
+
+.wpcpd-message svg {
+    margin-right: 8px;
+    flex-shrink: 0;
+}
+
+.wpcpd-message-success,
+.wpcpd-message-subscribed {
+    color: #059669;
+    border-color: #10b981;
+    background: #f0fdf4;
+}
+
+.wpcpd-message-error {
+    color: #dc2626;
+    border-color: #fca5a5;
+    background: #fef2f2;
+}
+
+.wpcpd-message-subscribed {
+    position: relative;
+    padding-right: 6rem !important;
+}
+
+.wpcpd-message-subscribed .wpcpd-unsubscribe-button {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    margin: 0;
+}
+
+/* Modal Shortcode Button */
+.wpcpd-btn-wrapper {
+    margin: 1.5rem 0;
+}
+
+.wpcpd-trigger-modal-btn {
+    display: inline-flex !important;
+    align-items: center;
+    background-color: #111827 !important;
+    color: #ffffff !important;
+    padding: 10px 20px !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    border: none !important;
+    transition: background 0.2s;
+    line-height: 1.2;
+}
+
+.wpcpd-trigger-modal-btn:hover {
+    background-color: #374151 !important;
+}
+
+.wpcpd-trigger-modal-btn svg {
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+/* Main Modal for Shortcode */
+.wpcpd-main-modal {
+    position: fixed;
+    z-index: 1000000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.wpcpd-main-modal-content {
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 500px;
+    position: relative;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.wpcpd-main-modal-close {
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    font-size: 28px;
+    font-weight: bold;
+    color: #94a3b8;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.wpcpd-main-modal-close:hover {
+    color: #1e293b;
+}
+
+/* My Account - Status Badge */
+.wpcpd-status-badge {
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-notified {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.status-unsubscribed {
+    background: #f3f4f6;
+    color: #4b5563;
+}
+
+/* SVG icons inside buttons */
+.wpcpd-submit-button svg {
+    margin-right: 6px;
+    vertical-align: middle;
+}
+
+/* Success icon in subscribed message */
+.wpcpd-message-subscribed > svg {
+    color: #10b981;
+}
