@@ -111,6 +111,98 @@
     margin-left: 4px;
 }
 
+.wpcpd-telegram-button {
+    position: static !important;
+    flex-shrink: 0;
+    width: 60px !important;
+    padding: 0 !important;
+    background-color: #0088cc !important;
+    color: #ffffff !important;
+    border-radius: 8px !important;
+    border: none !important;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease-in-out !important;
+}
+
+.wpcpd-telegram-button:hover {
+    background-color: #0077b5 !important;
+}
+
+.wpcpd-telegram-modal {
+    position: fixed;
+    z-index: 999999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+}
+
+.wpcpd-telegram-modal-content {
+    background-color: #ffffff;
+    padding: 30px;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    position: relative;
+    text-align: center;
+}
+
+.wpcpd-telegram-modal-close {
+    position: absolute;
+    right: 15px;
+    top: 10px;
+    color: #94a3b8;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.wpcpd-telegram-modal-close:hover {
+    color: #1e293b;
+}
+
+.wpcpd-telegram-qr-code {
+    margin: 25px auto;
+    width: 200px;
+    height: 200px;
+    background: #f1f5f9;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.wpcpd-telegram-qr-code img {
+    max-width: 100%;
+    height: auto;
+}
+
+.wpcpd-telegram-link {
+    margin-top: 20px;
+}
+
+.wpcpd-telegram-link .button {
+    background-color: #0088cc !important;
+    color: #ffffff !important;
+    padding: 10px 24px !important;
+    border-radius: 8px !important;
+    text-decoration: none !important;
+    display: inline-block !important;
+    font-weight: 500 !important;
+}
+
 .wpcpd-unsubscribe-button {
     background: none;
     border: none;
@@ -248,7 +340,6 @@
 
 .wpcpd-trigger-modal-btn svg {
     margin-right: 8px;
-    vertical-align: middle;
 }
 
 /* Main Modal for Shortcode */
@@ -294,37 +385,27 @@
     color: #1e293b;
 }
 
-/* My Account - Status Badge */
-.wpcpd-status-badge {
-    padding: 4px 10px;
-    border-radius: 99px;
-    font-size: 11px;
+/* Telegram Direct in Modal */
+.wpcpd-telegram-direct {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px dashed #e2e8f0;
+    text-align: center;
+}
+
+.wpcpd-telegram-direct-title {
+    font-size: 1rem;
+    margin: 0 0 5px 0;
     font-weight: 600;
-    text-transform: uppercase;
 }
 
-.status-pending {
-    background: #fef3c7;
-    color: #92400e;
+.wpcpd-telegram-direct-desc {
+    font-size: 0.85rem;
+    color: #64748b;
+    margin: 0 0 15px 0;
+    line-height: 1.4;
 }
 
-.status-notified {
-    background: #d1fae5;
-    color: #065f46;
-}
-
-.status-unsubscribed {
-    background: #f3f4f6;
-    color: #4b5563;
-}
-
-/* SVG icons inside buttons */
-.wpcpd-submit-button svg {
-    margin-right: 6px;
-    vertical-align: middle;
-}
-
-/* Success icon in subscribed message */
-.wpcpd-message-subscribed > svg {
-    color: #10b981;
+.wpcpd-telegram-direct .wpcpd-telegram-qr-code {
+    margin: 0 auto 15px auto;
 }

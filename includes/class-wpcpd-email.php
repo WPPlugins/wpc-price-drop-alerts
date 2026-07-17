@@ -7,8 +7,15 @@
 
 defined( 'ABSPATH' ) || exit;
 
-if ( ! class_exists( 'WPCPD_Customer_Notification' ) ) {
-	class WPCPD_Customer_Notification extends WC_Email {
+if ( ! class_exists( 'WC_Email_WPCPD_Customer_Notification' ) ) {
+	class WC_Email_WPCPD_Customer_Notification extends WC_Email {
+		/**
+		 * The WooCommerce product that dropped in price.
+		 *
+		 * @var WC_Product|null
+		 */
+		protected $product = null;
+
 		/**
 		 * Constructor.
 		 */
@@ -55,9 +62,41 @@ if ( ! class_exists( 'WPCPD_Customer_Notification' ) ) {
 		}
 
 		/**
+		 * Populate dummy data for WooCommerce email preview (no trigger called).
+		 */
+		private function set_dummy_data() {
+			// Use the first published product as the dummy product.
+			$products = wc_get_products( [
+				'limit'  => 1,
+				'status' => 'publish',
+			] );
+
+			$this->product = ! empty( $products ) ? $products[0] : null;
+
+			// Build a dummy subscriber object.
+			$dummy_subscriber               = new stdClass();
+			$dummy_subscriber->id           = 0;
+			$dummy_subscriber->user_email   = 'customer@example.com';
+			$dummy_subscriber->target_price = $this->product ? $this->product->get_price() * 0.8 : 0;
+			$this->object                   = $dummy_subscriber;
+
+			// Update placeholders so subject/heading render correctly.
+			if ( $this->product ) {
+				$this->placeholders['{product_name}']  = $this->product->get_name();
+				$this->placeholders['{target_price}']  = wc_price( $dummy_subscriber->target_price );
+				$this->placeholders['{current_price}'] = wc_price( $this->product->get_price() );
+			}
+		}
+
+		/**
 		 * Get email HTML content.
 		 */
 		public function get_content_html() {
+			// Load dummy data when previewing (product not set via trigger).
+			if ( ! $this->product instanceof WC_Product ) {
+				$this->set_dummy_data();
+			}
+
 			return wc_get_template_html(
 				$this->template_html,
 				[
@@ -79,6 +118,11 @@ if ( ! class_exists( 'WPCPD_Customer_Notification' ) ) {
 		 * Get email plain text content.
 		 */
 		public function get_content_plain() {
+			// Load dummy data when previewing (product not set via trigger).
+			if ( ! $this->product instanceof WC_Product ) {
+				$this->set_dummy_data();
+			}
+
 			return wc_get_template_html(
 				$this->template_plain,
 				[
@@ -100,6 +144,10 @@ if ( ! class_exists( 'WPCPD_Customer_Notification' ) ) {
 		 * Get unsubscribe URL.
 		 */
 		public function get_unsubscribe_url() {
+			if ( ! $this->object ) {
+				return home_url( '/' );
+			}
+
 			$id   = $this->object->id;
 			$hash = md5( $id . wp_salt() );
 

@@ -719,14 +719,3 @@
         max-width: 100%;
     }
 }
-
-/* Stats filter - custom date range (hidden by default, toggled via JS) */
-.wpcpd-custom-range {
-    display: none;
-}
-
-/* Activity chart container */
-.wpcpd-chart-container {
-    height: 350px;
-    position: relative;
-}

@@ -6,6 +6,14 @@
         var mailSVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="18" height="18" style="margin-right: 6px; vertical-align: middle;"><path d="M1.5 8.67v8.58a3 3 0 003 3h15a3 3 0 003-3V8.67l-8.928 5.493a3 3 0 01-3.144 0L1.5 8.67z" /><path d="M22.5 6.908V6.75a3 3 0 00-3-3h-15a3 3 0 00-3 3v.158l9.714 5.978a1.5 1.5 0 001.572 0L22.5 6.908z" /></svg>';
 
         function getFormHTML(productId, variationId, email, currentPrice) {
+            var telegramBtn = '';
+            if (wpcpd_params.telegram.enable === 'yes' && wpcpd_params.telegram.bot) {
+                telegramBtn = '<button type="button" class="wpcpd-telegram-button" title="' + wpcpd_params.telegram.i18n.modal_title + '">' +
+                    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" width="20" height="20" fill="#ffffff">' +
+                    '<path d="M446.7 98.6l-67.6 318.8c-5.1 22.5-18.4 28.1-37.3 17.5l-103-75.9-49.7 47.8c-5.5 5.5-10.1 10.1-20.7 10.1l7.4-104.9 190.9-172.5c8.3-7.4-1.8-11.5-12.9-4.1L117.8 284 16.2 252.2c-22.1-6.9-22.5-22.1 4.6-32.7L418.2 66.4c18.4-6.9 34.5 4.1 28.5 32.2z"/>' +
+                    '</svg></button>';
+            }
+
             var minPercentage = parseFloat(wpcpd_params.min_percentage) || 0;
             var minPrice = minPercentage > 0 ? (currentPrice * minPercentage / 100) : 0;
             var defaultValue = currentPrice.toFixed(2);
@@ -32,6 +40,12 @@
                 '<span>' + wpcpd_params.i18n.notify_me + '</span>' +
                 '</button>' +
                 '</div>' +
+                (wpcpd_params.telegram.enable === 'yes' ?
+                    '<button type="button" class="wpcpd-telegram-button" title="Subscribe via Telegram">' +
+                    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" width="18" height="18" fill="#ffffff">' +
+                    '<path d="M446.7 98.6l-67.6 318.8c-5.1 22.5-18.4 28.1-37.3 17.5l-103-75.9-49.7 47.8c-5.5 5.5-10.1 10.1-20.7 10.1l7.4-104.9 190.9-172.5c8.3-7.4-1.8-11.5-12.9-4.1L117.8 284 16.2 252.2c-22.1-6.9-22.5-22.1 4.6-32.7L418.2 66.4c18.4-6.9 34.5 4.1 28.5 32.2z"/>' +
+                    '</svg>' +
+                    '</button>' : '') +
                 '</div>' +
                 '</form>' +
                 '</div>';
@@ -50,6 +64,21 @@
             e.preventDefault();
             var modalId = $(this).data('modal');
             var $modal = $('#' + modalId);
+            
+            // Generate QR if direct telegram is present
+            var $directTelegram = $modal.find('.wpcpd-telegram-direct');
+            if ($directTelegram.length) {
+                var productId = $modal.find('input[name="product_id"]').val();
+                var variationId = $modal.find('.wpcpd-variation-id-input').val() || 0;
+                var botUsername = wpcpd_params.telegram.bot;
+                var deepLinkPayload = 'pd_' + productId + '_' + variationId;
+                var telegramUrl = 'https://t.me/' + botUsername + '?start=' + deepLinkPayload;
+                var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(telegramUrl);
+
+                $directTelegram.find('.wpcpd-telegram-qr-code').html('<img src="' + qrUrl + '" alt="Telegram QR Code">');
+                $directTelegram.find('.wpcpd-telegram-link a').attr('href', telegramUrl);
+            }
+
             $modal.fadeIn();
             $('body').css('overflow', 'hidden');
         });
@@ -60,7 +89,30 @@
             $('body').css('overflow', '');
         });
 
+        // Telegram Modal
+        $(document).on('click', '.wpcpd-telegram-button', function(e) {
+            e.preventDefault();
+            var $wrapper = $(this).closest('.wpcpd-wrapper');
+            var $modal = $wrapper.find('.wpcpd-telegram-modal');
+            var botUsername = wpcpd_params.telegram.bot;
+            
+            var productId = $wrapper.find('input[name="product_id"]').val();
+            var variationId = $wrapper.find('.wpcpd-variation-id-input').val() || 0;
+            var deepLinkPayload = 'pd_' + productId + '_' + variationId;
+            var telegramUrl = 'https://t.me/' + botUsername + '?start=' + deepLinkPayload;
+            var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(telegramUrl);
 
+            $modal.find('.wpcpd-telegram-qr-code').html('<img src="' + qrUrl + '" alt="Telegram QR Code">');
+            $modal.find('.wpcpd-telegram-link a').attr('href', telegramUrl);
+            $modal.fadeIn();
+        });
+
+        $(document).on('click', '.wpcpd-telegram-modal-close, .wpcpd-telegram-modal', function(e) {
+            if (e.target !== this && !$(e.target).hasClass('wpcpd-telegram-modal-close')) return;
+            $(this).closest('.wpcpd-telegram-modal').fadeOut();
+        });
+
+        // Handling form submission
         $(document).on('submit', '.wpcpd-subscribe-form', function(e) {
             e.preventDefault();
 
@@ -142,6 +194,17 @@
                         var email = wpcpd_params.current_user_email || '';
                         var currentPrice = parseFloat(variation.display_price);
                         $content.html(getFormHTML(product_id, variationId, email, currentPrice));
+
+                        // Update direct Telegram QR if present
+                        var $directTelegram = $wrapper.find('.wpcpd-telegram-direct');
+                        if ($directTelegram.length) {
+                            var botUsername = wpcpd_params.telegram.bot;
+                            var deepLinkPayload = 'pd_' + product_id + '_' + variationId;
+                            var telegramUrl = 'https://t.me/' + botUsername + '?start=' + deepLinkPayload;
+                            var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(telegramUrl);
+                            $directTelegram.find('.wpcpd-telegram-qr-code').html('<img src="' + qrUrl + '" alt="Telegram QR Code">');
+                            $directTelegram.find('.wpcpd-telegram-link a').attr('href', telegramUrl);
+                        }
                     }
                 } else {
                     $wrapper.fadeOut();

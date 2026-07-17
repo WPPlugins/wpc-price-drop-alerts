@@ -1,9 +1,42 @@
 <?php
 /**
- * Admin dashboard view.
+ * Admin dashboard view — free version.
+ * All data is hardcoded to 0; the premium version provides real data.
  */
 defined( 'ABSPATH' ) || exit;
+
+// Build zero-filled chart labels for the default 7-day range.
+$labels = [];
+for ( $i = 6; $i >= 0; $i-- ) {
+    $labels[] = gmdate( 'M d', strtotime( "-{$i} days" ) );
+}
+
+$chart_json = wp_json_encode( [
+    'labels'        => $labels,
+    'subscribers'   => array_fill( 0, 7, 0 ),
+    'notifications' => array_fill( 0, 7, 0 ),
+    'returned'      => array_fill( 0, 7, 0 ),
+] );
 ?>
+
+<?php /* Premium feature notice */ ?>
+<div class="wpcpd-premium-notice"
+     style="display:flex;align-items:flex-start;gap:10px;background:#fff8e1;border-left:4px solid #ffb900;padding:12px 16px;margin:0 0 20px;border-radius:2px;">
+    <span style="font-size:20px;line-height:1.4;">⭐</span>
+    <p style="margin:0;">
+        <strong><?php esc_html_e( 'Premium Feature', 'wpc-price-drop-alerts' ); ?></strong>
+        &mdash;
+        <?php
+        echo wp_kses_post(
+            sprintf(
+                /* translators: %s: link to premium product page */
+                __( 'Detailed statistics are only available in the <a href="%s" target="_blank" rel="noopener noreferrer">Premium version</a>. Upgrade to unlock this feature.', 'wpc-price-drop-alerts' ),
+                'https://wpclever.net/downloads/price-drop-notifier/'
+            )
+        );
+        ?>
+    </p>
+</div>
 
 <div class="wpcpd-stats-filters">
     <button type="button" class="wpcpd-filter-btn active"
@@ -47,6 +80,7 @@ defined( 'ABSPATH' ) || exit;
     <h2 class="wpcpd-card-title"><?php esc_html_e( 'Activity Overview', 'wpc-price-drop-alerts' ); ?></h2>
     <div class="wpcpd-chart-container">
         <canvas id="wpcpd-activity-chart"></canvas>
+        <input type="hidden" id="wpcpd-chart-data" value='<?php echo esc_attr( $chart_json ); ?>'>
     </div>
 </div>
 
@@ -54,15 +88,14 @@ defined( 'ABSPATH' ) || exit;
     <div class="wpcpd-top-list-section">
         <h2><?php esc_html_e( 'Top 5 Subscribers', 'wpc-price-drop-alerts' ); ?></h2>
         <ul class="wpcpd-top-list" id="wpcpd-top-subscribers-list">
-            <!-- AJAX Populated -->
+            <li class="no-data"><?php esc_html_e( 'No data found.', 'wpc-price-drop-alerts' ); ?></li>
         </ul>
     </div>
 
     <div class="wpcpd-top-list-section">
         <h2><?php esc_html_e( 'Top 5 Products', 'wpc-price-drop-alerts' ); ?></h2>
         <ul class="wpcpd-top-list" id="wpcpd-top-products-list">
-            <!-- AJAX Populated -->
+            <li class="no-data"><?php esc_html_e( 'No data found.', 'wpc-price-drop-alerts' ); ?></li>
         </ul>
     </div>
-</div>
 </div>

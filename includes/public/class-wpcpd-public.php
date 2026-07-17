@@ -38,6 +38,15 @@ class WPCPD_Public {
                         'target_price_label'  => $settings['target_price_label'] ?? __( 'Price', 'wpc-price-drop-alerts' ),
                 ],
                 'current_user_email' => $current_user->ID ? $current_user->user_email : '',
+                'telegram'           => [
+                        'enable' => $settings['enable_telegram'] ?? 'no',
+                        'bot'    => $settings['telegram_bot_username'] ?? '',
+                        'i18n'   => [
+                                'modal_title' => __( 'Subscribe via Telegram', 'wpc-price-drop-alerts' ),
+                                'modal_desc'  => __( 'Scan the QR code below to subscribe to price-drop notifications via our Telegram bot.', 'wpc-price-drop-alerts' ),
+                                'open_link'   => __( 'Open in Telegram', 'wpc-price-drop-alerts' ),
+                        ]
+                ],
                 'min_percentage'     => $settings['min_target_price_percentage'] ?? '0',
                 'currency_symbol'    => get_woocommerce_currency_symbol(),
         ] );
@@ -232,6 +241,8 @@ class WPCPD_Public {
         if ( $product->get_price() > $subscriber->target_price ) {
             return;
         }
+
+        // Telegram notifications are a premium feature — skipped in free version.
 
         if ( ! empty( $subscriber->user_email ) ) {
             $this->send_notification_email( $subscriber, $product );
@@ -509,7 +520,8 @@ class WPCPD_Public {
         ?>
         <div class="wpcpd-btn-wrapper">
             <button type="button" class="wpcpd-trigger-modal-btn" data-modal="<?php echo esc_attr( $modal_id ); ?>">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="18" height="18"
+                     style="margin-right: 6px; vertical-align: middle;">
                     <path d="M1.5 8.67v8.58a3 3 0 003 3h15a3 3 0 003-3V8.67l-8.928 5.493a3 3 0 01-3.144 0L1.5 8.67z"/>
                     <path d="M22.5 6.908V6.75a3 3 0 00-3-3h-15a3 3 0 00-3 3v.158l9.714 5.978a1.5 1.5 0 001.572 0L22.5 6.908z"/>
                 </svg>
@@ -536,6 +548,70 @@ class WPCPD_Public {
         </div>
         <?php
         return ob_get_clean();
+    }
+
+    public function handle_telegram_webhook() {
+        // Telegram webhook handling is a premium feature — disabled in free version.
+        return;
+    }
+
+    private function subscribe_telegram_user( $chat_id, $username, $product_id, $variation_id, $target_price ) {
+        global $wpdb;
+        $table_name = $wpdb->prefix . 'wpc_pd_subscribers';
+
+        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $table_name is $wpdb->prefix . literal, a safe internal value.
+        $existing = $wpdb->get_var( $wpdb->prepare(
+                "SELECT id FROM $table_name WHERE telegram_chat_id = %s AND product_id = %d AND variation_id = %d AND status = 'pending'",
+                $chat_id,
+                $product_id,
+                $variation_id
+        ) );
+        // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+
+        if ( $existing ) {
+            $settings    = get_option( 'wpcpd_settings', [] );
+            $already_msg = ! empty( $settings['telegram_already_subscribed_message'] ) ? $settings['telegram_already_subscribed_message'] : __( 'You are already watched for this product.', 'wpc-price-drop-alerts' );
+            $this->send_telegram_message( $chat_id, $already_msg );
+
+            return;
+        }
+
+        $product = wc_get_product( $variation_id ? $variation_id : $product_id );
+        if ( ! $product ) {
+            return;
+        }
+
+        $wpdb->insert(
+                $table_name,
+                [
+                        'product_id'        => $product_id,
+                        'variation_id'      => $variation_id,
+                        'telegram_chat_id'  => $chat_id,
+                        'telegram_username' => $username,
+                        'target_price'      => $target_price,
+                        'status'            => 'pending',
+                        'created_at'        => current_time( 'mysql' ),
+                ]
+        );
+
+        $settings         = get_option( 'wpcpd_settings', [] );
+        $success_template = ! empty( $settings['telegram_success_message'] ) ? $settings['telegram_success_message'] : __( 'Success! You will be notified when {product_name} drops below {target_price}.', 'wpc-price-drop-alerts' );
+
+        $message = str_replace(
+                [ '{product_name}', '{target_price}' ],
+                [ $product->get_name(), wc_price( $target_price ) ],
+                $success_template
+        );
+
+        $this->send_telegram_message( $chat_id, $message );
+
+        // Notify admin
+        $this->notify_admin_on_subscription( $product_id, $variation_id, 'Telegram: @' . $username, $target_price );
+    }
+
+    private function send_telegram_message( $chat_id, $message ) {
+        // Telegram messaging is a premium feature — no-op in free version.
+        return false;
     }
 
     private function get_user_ip() {
@@ -584,7 +660,7 @@ class WPCPD_Public {
         $settings     = get_option( 'wpcpd_settings', [] );
         $admin_emails = $settings['admin_emails'] ?? '';
 
-        if ( empty( $admin_emails ) ) {
+        if ( empty( $admin_emails ) && empty( $settings['admin_telegram_ids'] ) ) {
             return;
         }
 
@@ -632,5 +708,6 @@ class WPCPD_Public {
             }
         }
 
+        // Telegram admin notifications are a premium feature — skipped in free version.
     }
 }

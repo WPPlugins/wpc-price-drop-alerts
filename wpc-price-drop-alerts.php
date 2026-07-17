@@ -1,9 +1,9 @@
 <?php
 /*
-Plugin Name: WPC Price Drop Alerts
+Plugin Name: WPC Price Drop Alerts for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Automated price drop notifications for WooCommerce customers.
-Version: 1.0.1
+Version: 1.1.0
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: wpc-price-drop-alerts
@@ -19,10 +19,18 @@ License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCPD_VERSION' ) && define( 'WPCPD_VERSION', '1.0.1' );
+! defined( 'WPCPD_VERSION' ) && define( 'WPCPD_VERSION', '1.1.0' );
 ! defined( 'WPCPD_FILE' ) && define( 'WPCPD_FILE', __FILE__ );
 ! defined( 'WPCPD_URI' ) && define( 'WPCPD_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WPCPD_DIR' ) && define( 'WPCPD_DIR', plugin_dir_path( __FILE__ ) );
+
+// WPC Core
+require_once __DIR__ . '/includes/wpc-core/wpc-core.php';
+wpc_core_register( [
+	'file'    => __FILE__,
+	'version' => WPCPD_VERSION,
+	'prefix'  => 'wpcpd',
+] );
 
 /**
  * The core plugin class that is used to define internationalization,

@@ -15,18 +15,26 @@ class WPCPD_Admin {
         $this->plugin_name = $plugin_name;
         $this->version     = $version;
 
-
+        // AJAX for Statistics
+        add_action( 'wp_ajax_wpcpd_get_stats', [ $this, 'get_stats_ajax' ] );
     }
 
     public function enqueue_styles( $hook ) {
         wp_enqueue_style( $this->plugin_name, WPCPD_URI . '/assets/css/admin.css', [], $this->version, 'all' );
 
-        wp_enqueue_script( $this->plugin_name, WPCPD_URI . '/assets/js/admin.js', [ 'jquery' ], $this->version, true );
+        wp_enqueue_script( 'chart-js', WPCPD_URI . '/assets/js/chart.min.js', [], '4.4.1', true );
+        wp_enqueue_script( $this->plugin_name, WPCPD_URI . '/assets/js/admin.js', [
+                'jquery',
+                'chart-js',
+                'jquery-ui-datepicker'
+        ], $this->version, true );
 
         wp_localize_script( $this->plugin_name, 'wpcpd_vars', [
                 'ajax_url' => admin_url( 'admin-ajax.php' ),
                 'nonce'    => wp_create_nonce( 'wpcpd_admin_nonce' ),
         ] );
+
+        wp_enqueue_style( 'jquery-ui-datepicker-style', WPCPD_URI . '/assets/css/jquery-ui.min.css', [], '1.12.1' );
     }
 
     public function enqueue_scripts( $hook ) {
@@ -36,7 +44,8 @@ class WPCPD_Admin {
     }
 
     public function add_plugin_admin_menu() {
-        add_menu_page(
+        add_submenu_page(
+                'wpclever',
                 'WPC Price Drop Alerts | Settings',
                 'Price Drop Alerts (PDA)',
                 'manage_woocommerce',
@@ -45,7 +54,7 @@ class WPCPD_Admin {
         );
 
         $subscribers_page = add_submenu_page(
-                'wpcpd-settings',
+                'wpclever',
                 'WPC Price Drop Alerts | Subscribers',
                 'PDA Subscribers',
                 'manage_woocommerce',
@@ -54,10 +63,138 @@ class WPCPD_Admin {
         );
         add_action( "load-$subscribers_page", [ $this, 'subscribers_screen_options' ] );
 
-
+        add_submenu_page(
+                'wpclever',
+                'WPC Price Drop Alerts | Statistics',
+                'PDA Statistics',
+                'manage_woocommerce',
+                'wpcpd-statistics',
+                [ $this, 'display_statistics_page' ]
+        );
     }
 
+    public function get_stats_ajax() {
+        check_ajax_referer( 'wpcpd_admin_nonce', 'nonce' );
 
+        if ( ! current_user_can( 'manage_woocommerce' ) ) {
+            wp_send_json_error( esc_html__( 'Unauthorized', 'wpc-price-drop-alerts' ) );
+        }
+
+        global $wpdb;
+        $table_name = $wpdb->prefix . 'wpc_pd_subscribers';
+        $range      = sanitize_text_field( wp_unslash( $_POST['range'] ?? '7d' ) );
+        $now        = current_time( 'timestamp' );
+        $end_raw    = current_time( 'mysql' );
+        $start_sql  = '';
+        $end_sql    = $end_raw;
+
+        if ( $range === '7d' ) {
+            $start_sql = gmdate( 'Y-m-d 00:00:00', strtotime( '-6 days', $now ) );
+        } elseif ( $range === '30d' ) {
+            $start_sql = gmdate( 'Y-m-d 00:00:00', strtotime( '-29 days', $now ) );
+        } elseif ( $range === 'custom' ) {
+            $start_sql = sanitize_text_field( wp_unslash( $_POST['start_date'] ?? '' ) . ' 00:00:00' );
+            $end_sql   = sanitize_text_field( wp_unslash( $_POST['end_date'] ?? '' ) . ' 23:59:59' );
+        } else {
+            $start_sql = gmdate( 'Y-m-d 00:00:00', strtotime( '-6 days', $now ) );
+        }
+
+        // Summary Stats — phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $table_name is a safe internal value ($wpdb->prefix . literal).
+        $total_subscribers = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $table_name WHERE created_at BETWEEN %s AND %s", $start_sql, $end_sql ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+        $pending_count     = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $table_name WHERE status = 'pending' AND created_at BETWEEN %s AND %s", $start_sql, $end_sql ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+        $notified_count    = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $table_name WHERE status = 'notified' AND notified_at BETWEEN %s AND %s", $start_sql, $end_sql ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+        $returned_count    = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $table_name WHERE clicked_at BETWEEN %s AND %s", $start_sql, $end_sql ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+
+        // Chart Data
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $table_name is $wpdb->prefix . literal, safe internal value.
+        $chart_results = $wpdb->get_results( $wpdb->prepare( "SELECT DATE(created_at) as day, COUNT(*) as subscribers FROM $table_name WHERE created_at BETWEEN %s AND %s GROUP BY day", $start_sql, $end_sql ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter
+
+        $notified_results = $wpdb->get_results( $wpdb->prepare( "SELECT DATE(notified_at) as day, COUNT(*) as notified FROM $table_name WHERE notified_at BETWEEN %s AND %s GROUP BY day", $start_sql, $end_sql ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter
+
+        $clicked_results = $wpdb->get_results( $wpdb->prepare( "SELECT DATE(clicked_at) as day, COUNT(*) as clicked FROM $table_name WHERE clicked_at BETWEEN %s AND %s GROUP BY day", $start_sql, $end_sql ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter
+
+        // Fill gaps in chart data
+        $labels        = [];
+        $sub_data      = [];
+        $notify_data   = [];
+        $returned_data = [];
+
+        $indexed_subs = [];
+        foreach ( $chart_results as $row ) {
+            $indexed_subs[ $row->day ] = $row->subscribers;
+        }
+        $indexed_notify = [];
+        foreach ( $notified_results as $row ) {
+            $indexed_notify[ $row->day ] = $row->notified;
+        }
+        $indexed_clicked = [];
+        foreach ( $clicked_results as $row ) {
+            $indexed_clicked[ $row->day ] = $row->clicked;
+        }
+
+        $curr     = strtotime( $start_sql );
+        $last     = strtotime( $end_sql );
+        $max_days = 366;
+        $count    = 0;
+
+        while ( $curr <= $last && $count < $max_days ) {
+            $d               = gmdate( 'Y-m-d', $curr );
+            $labels[]        = gmdate( 'M d', $curr );
+            $sub_data[]      = (int) ( $indexed_subs[ $d ] ?? 0 );
+            $notify_data[]   = (int) ( $indexed_notify[ $d ] ?? 0 );
+            $returned_data[] = (int) ( $indexed_clicked[ $d ] ?? 0 );
+            $curr            = strtotime( '+1 day', $curr );
+            $count ++;
+        }
+
+        // Top 5 Subscribers
+        $top_subscribers = $wpdb->get_results( $wpdb->prepare( "SELECT CASE WHEN user_email IS NOT NULL AND user_email != '' THEN user_email WHEN telegram_username IS NOT NULL AND telegram_username != '' THEN CONCAT('@', telegram_username) ELSE CONCAT('Telegram ID: ', telegram_chat_id) END as identifier, MAX(user_id) as user_id, COUNT(*) as count FROM $table_name WHERE created_at BETWEEN %s AND %s GROUP BY identifier ORDER BY count DESC LIMIT 5", $start_sql, $end_sql ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter
+
+        // Top 5 Products
+        $top_products = $wpdb->get_results( $wpdb->prepare( "SELECT product_id, variation_id, COUNT(*) as count FROM $table_name WHERE created_at BETWEEN %s AND %s GROUP BY product_id, variation_id ORDER BY count DESC LIMIT 5", $start_sql, $end_sql ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter
+
+        $formatted_top_subs = [];
+        foreach ( $top_subscribers as $sub ) {
+            $formatted_top_subs[] = [
+                    'identifier' => $sub->identifier,
+                    'user_link'  => $sub->user_id ? get_edit_user_link( $sub->user_id ) : '',
+                    'count'      => $sub->count
+            ];
+        }
+
+        $formatted_top_prods = [];
+        foreach ( $top_products as $prod ) {
+            $product         = wc_get_product( $prod->product_id );
+            $variation       = $prod->variation_id ? wc_get_product( $prod->variation_id ) : null;
+            $display_product = $variation ? $variation : $product;
+            $product_name    = $product ? $product->get_name() : esc_html__( 'Unknown Product', 'wpc-price-drop-alerts' );
+            if ( $variation ) {
+                $product_name .= ' - ' . implode( ', ', $variation->get_variation_attributes() );
+            }
+            $formatted_top_prods[] = [
+                    'name'  => $product_name,
+                    'link'  => $display_product ? get_edit_post_link( $display_product->get_id() ) : '',
+                    'count' => $prod->count
+            ];
+        }
+
+        wp_send_json_success( [
+                'summary'         => [
+                        'total'    => $total_subscribers,
+                        'pending'  => $pending_count,
+                        'notified' => $notified_count,
+                        'returned' => $returned_count,
+                ],
+                'chart'           => [
+                        'labels'        => $labels,
+                        'subscribers'   => $sub_data,
+                        'notifications' => $notify_data,
+                        'returned'      => $returned_data,
+                ],
+                'top_subscribers' => $formatted_top_subs,
+                'top_products'    => $formatted_top_prods,
+        ] );
+    }
 
     /**
      * Sanitize all plugin settings before saving.
@@ -70,7 +207,7 @@ class WPCPD_Admin {
         $sanitized = [];
 
         // Checkbox fields: 'yes' or empty.
-        $checkbox_fields = [ 'auto_display' ];
+        $checkbox_fields = [ 'auto_display', 'enable_telegram' ];
         foreach ( $checkbox_fields as $field ) {
             $sanitized[ $field ] = isset( $input[ $field ] ) && 'yes' === $input[ $field ] ? 'yes' : 'no';
         }
@@ -80,14 +217,15 @@ class WPCPD_Admin {
             'form_title', 'button_text', 'email_placeholder', 'target_price_label',
             'success_message', 'already_subscribed_message', 'unsubscribe_text',
             'confirm_unsubscribe_text', 'unsubscribe_success_message',
-            'admin_notification_content',
+            'telegram_bot_token', 'telegram_bot_username', 'telegram_webhook_url',
+            'admin_notification_content', 'admin_telegram_notification_content',
         ];
         foreach ( $text_fields as $field ) {
             $sanitized[ $field ] = isset( $input[ $field ] ) ? sanitize_text_field( $input[ $field ] ) : '';
         }
 
         // Textarea fields (multi-line, preserve newlines).
-        $textarea_fields = [ 'email_blacklist', 'ip_blacklist' ];
+        $textarea_fields = [ 'email_blacklist', 'ip_blacklist', 'admin_telegram_ids' ];
         foreach ( $textarea_fields as $field ) {
             $sanitized[ $field ] = isset( $input[ $field ] ) ? sanitize_textarea_field( $input[ $field ] ) : '';
         }
@@ -249,6 +387,60 @@ class WPCPD_Admin {
                 'wpcpd_frontend_section'
         );
 
+        // Telegram Section
+        add_settings_section(
+                'wpcpd_telegram_section',
+                esc_html__( 'Telegram Settings', 'wpc-price-drop-alerts' ),
+                null,
+                'wpcpd-settings'
+        );
+
+        add_settings_field(
+                'enable_telegram',
+                esc_html__( 'Enable Telegram', 'wpc-price-drop-alerts' ),
+                [ $this, 'enable_telegram_callback' ],
+                'wpcpd-settings',
+                'wpcpd_telegram_section'
+        );
+
+        add_settings_field(
+                'telegram_bot_token',
+                esc_html__( 'Telegram Bot Token', 'wpc-price-drop-alerts' ),
+                [ $this, 'telegram_bot_token_callback' ],
+                'wpcpd-settings',
+                'wpcpd_telegram_section'
+        );
+
+        add_settings_field(
+                'telegram_bot_username',
+                esc_html__( 'Telegram Bot Username', 'wpc-price-drop-alerts' ),
+                [ $this, 'telegram_bot_username_callback' ],
+                'wpcpd-settings',
+                'wpcpd_telegram_section'
+        );
+        add_settings_field(
+                'telegram_webhook_url',
+                esc_html__( 'Webhook URL', 'wpc-price-drop-alerts' ),
+                [ $this, 'telegram_webhook_url_callback' ],
+                'wpcpd-settings',
+                'wpcpd_telegram_section'
+        );
+
+        add_settings_field(
+                'admin_telegram_ids',
+                esc_html__( 'Admin Telegram IDs', 'wpc-price-drop-alerts' ),
+                [ $this, 'admin_telegram_ids_callback' ],
+                'wpcpd-settings',
+                'wpcpd_telegram_section'
+        );
+
+        add_settings_field(
+                'admin_telegram_notification_content',
+                esc_html__( 'Admin Notification Telegram Content', 'wpc-price-drop-alerts' ),
+                [ $this, 'admin_telegram_notification_content_callback' ],
+                'wpcpd-settings',
+                'wpcpd_telegram_section'
+        );
     }
 
     public function form_title_callback() {
@@ -305,6 +497,34 @@ class WPCPD_Admin {
         echo '<input type="text" name="wpcpd_settings[unsubscribe_success_message]" value="' . esc_attr( $value ) . '" class="regular-text">';
     }
 
+    public function enable_telegram_callback() {
+        $settings = get_option( 'wpcpd_settings' );
+        $value    = $settings['enable_telegram'] ?? 'no';
+        echo '<input type="hidden" name="wpcpd_settings[enable_telegram]" value="no">';
+        echo '<input type="checkbox" name="wpcpd_settings[enable_telegram]" value="yes" ' . checked( 'yes', $value, false ) . '> ';
+        echo '<p class="description">' . esc_html__( 'Enable Telegram subscription option.', 'wpc-price-drop-alerts' ) . '</p>';
+    }
+
+    public function telegram_bot_token_callback() {
+        $settings = get_option( 'wpcpd_settings' );
+        $value    = $settings['telegram_bot_token'] ?? '';
+        echo '<input type="password" name="wpcpd_settings[telegram_bot_token]" value="' . esc_attr( $value ) . '" class="regular-text">';
+        echo '<p class="description">' . esc_html__( 'Enter your Telegram Bot Token from @BotFather.', 'wpc-price-drop-alerts' ) . '</p>';
+    }
+
+    public function telegram_bot_username_callback() {
+        $settings = get_option( 'wpcpd_settings' );
+        $value    = $settings['telegram_bot_username'] ?? '';
+        echo '<input type="text" name="wpcpd_settings[telegram_bot_username]" value="' . esc_attr( $value ) . '" class="regular-text" placeholder="YourBotName">';
+        echo '<p class="description">' . esc_html__( 'Enter your Telegram Bot Username (without @).', 'wpc-price-drop-alerts' ) . '</p>';
+    }
+
+    public function telegram_webhook_url_callback() {
+        $value = add_query_arg( 'wpc-telegram-webhook', '1', home_url( '/' ) );
+        echo '<code>' . esc_html( $value ) . '</code>';
+        echo '<p class="description">' . esc_html__( 'This URL is automatically generated for shared bot support and is not stored in the database.', 'wpc-price-drop-alerts' ) . '</p>';
+    }
+
     public function email_blacklist_callback() {
         $settings = get_option( 'wpcpd_settings' );
         $value    = $settings['email_blacklist'] ?? '';
@@ -333,6 +553,20 @@ class WPCPD_Admin {
         echo '<p class="description">' . esc_html__( 'Placeholders: {product_name}, {product_sku}, {product_url}, {target_price}, {subscriber_info}, {site_name}', 'wpc-price-drop-alerts' ) . '</p>';
     }
 
+    public function admin_telegram_ids_callback() {
+        $settings = get_option( 'wpcpd_settings' );
+        $value    = $settings['admin_telegram_ids'] ?? '';
+        echo '<input type="text" name="wpcpd_settings[admin_telegram_ids]" value="' . esc_attr( $value ) . '" class="regular-text">';
+        echo '<p class="description">' . esc_html__( 'Telegram Chat IDs to receive notifications when someone subscribes. Separate multiple IDs by a semicolon (;). Use @userinfobot to find your ID.', 'wpc-price-drop-alerts' ) . '</p>';
+    }
+
+    public function admin_telegram_notification_content_callback() {
+        $settings = get_option( 'wpcpd_settings' );
+        $value    = $settings['admin_telegram_notification_content'] ?? "New subscription: {product_name} - Subscriber: {subscriber_info} - Target Price: {target_price} - URL: {product_url}";
+        echo '<textarea name="wpcpd_settings[admin_telegram_notification_content]" rows="3" cols="50" class="large-text">' . esc_textarea( $value ) . '</textarea>';
+        echo '<p class="description">' . esc_html__( 'Placeholders: {product_name}, {product_sku}, {product_url}, {target_price}, {subscriber_info}, {site_name}. This message will be sent as a single line.', 'wpc-price-drop-alerts' ) . '</p>';
+    }
+
     public function min_target_price_percentage_callback() {
         $settings = get_option( 'wpcpd_settings' );
         $value    = $settings['min_target_price_percentage'] ?? '0';
@@ -348,6 +582,14 @@ class WPCPD_Admin {
         echo '<p class="description">' . wp_kses( __( 'Automatically display the subscription form on product pages. If disabled, you can still use the <code>[wpcpd_form]</code> shortcode to place the form anywhere.', 'wpc-price-drop-alerts' ), [ 'code' => [] ] ) . '</p>';
     }
 
+    public function display_statistics_page() {
+        ?>
+        <div class="wrap wpcpd-settings-wrap wpcpd-stats-wrap">
+            <?php $this->render_admin_header( __( 'Statistics', 'wpc-price-drop-alerts' ) ); ?>
+            <?php require_once plugin_dir_path( __FILE__ ) . 'partials/admin-display.php'; ?>
+        </div>
+        <?php
+    }
 
     public function display_subscribers_page() {
         if ( ! class_exists( 'WPCPD_List_Table' ) ) {
@@ -397,7 +639,7 @@ class WPCPD_Admin {
                     </div>
                     <div>
                         <h1>
-                            <?php echo esc_html( $title ) . ' ' . esc_html( WPCPD_VERSION ); ?>
+                            <?php echo esc_html( $title ) . ' ' . esc_html( WPCPD_VERSION ) . ( defined( 'WPCPD_PREMIUM' ) ? ' <span class="premium">' . esc_html__( 'Premium', 'wpc-price-drop-alerts' ) . '</span>' : '' ); ?>
                         </h1>
                         <p class="wpcpd-tagline"><?php echo esc_html( $tagline ); ?></p>
                     </div>
@@ -419,6 +661,10 @@ class WPCPD_Admin {
                 <a href="<?php echo esc_url( admin_url( 'admin.php?page=wpcpd-subscribers' ) ); ?>"
                    class="wpcpd-nav-item <?php echo $current_page === 'wpcpd-subscribers' ? 'active' : ''; ?>">
                     <?php esc_html_e( 'Subscribers', 'wpc-price-drop-alerts' ); ?>
+                </a>
+                <a href="<?php echo esc_url( admin_url( 'admin.php?page=wpcpd-statistics' ) ); ?>"
+                   class="wpcpd-nav-item <?php echo $current_page === 'wpcpd-statistics' ? 'active' : ''; ?>">
+                    <?php esc_html_e( 'Statistics', 'wpc-price-drop-alerts' ); ?>
                 </a>
             </div>
         </div>
@@ -453,6 +699,39 @@ class WPCPD_Admin {
         }
     }
 
+    public function handle_setup_telegram_webhook() {
+        // Verify nonce and capability before processing.
+        check_ajax_referer( 'wpcpd_setup_telegram_webhook', 'nonce' );
+
+        if ( ! current_user_can( 'manage_woocommerce' ) ) {
+            wp_send_json_error( [ 'message' => esc_html__( 'Invalid permissions.', 'wpc-price-drop-alerts' ) ] );
+        }
+
+        $settings = get_option( 'wpcpd_settings' );
+        $token    = $settings['telegram_bot_token'] ?? '';
+
+        if ( empty( $token ) ) {
+            wp_send_json_error( [ 'message' => esc_html__( 'Bot Token is missing.', 'wpc-price-drop-alerts' ) ] );
+        }
+
+        $webhook_url = add_query_arg( 'wpc-telegram-webhook', '1', home_url( '/' ) );
+        $api_url     = "https://api.telegram.org/bot{$token}/setWebhook?url=" . urlencode( $webhook_url );
+
+        $response = wp_remote_get( $api_url );
+
+        if ( is_wp_error( $response ) ) {
+            wp_send_json_error( [ 'message' => $response->get_error_message() ] );
+        }
+
+        $body = json_decode( wp_remote_retrieve_body( $response ), true );
+
+        if ( isset( $body['ok'] ) && $body['ok'] ) {
+            wp_send_json_success( [ 'message' => esc_html__( 'Webhook setup successfully!', 'wpc-price-drop-alerts' ) ] );
+        } else {
+            $msg = isset( $body['description'] ) ? sanitize_text_field( $body['description'] ) : esc_html__( 'Failed to setup webhook.', 'wpc-price-drop-alerts' );
+            wp_send_json_error( [ 'message' => $msg ] );
+        }
+    }
 
     public function subscribers_screen_options() {
         $option = 'per_page';
@@ -475,6 +754,7 @@ class WPCPD_Admin {
     public function plugin_action_links( $links ) {
         $new_links = [
                 '<a href="' . admin_url( 'admin.php?page=wpcpd-settings' ) . '">' . esc_html__( 'Settings', 'wpc-price-drop-alerts' ) . '</a>',
+                '<a href="' . admin_url( 'admin.php?page=wpcpd-statistics' ) . '">' . esc_html__( 'Statistics', 'wpc-price-drop-alerts' ) . '</a>',
                 '<a href="' . admin_url( 'admin.php?page=wpcpd-subscribers' ) . '">' . esc_html__( 'Subscribers', 'wpc-price-drop-alerts' ) . '</a>',
         ];
 

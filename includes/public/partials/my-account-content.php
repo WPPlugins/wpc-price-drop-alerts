@@ -1,6 +1,6 @@
 <?php
 /**
- * My Account - Price Drop Notifier Content
+ * My Account - Price Drop Alerts Content
  */
 
 defined( 'ABSPATH' ) || exit;

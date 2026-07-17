@@ -5,6 +5,11 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// Guard: ensure product object is valid before rendering.
+if ( ! $product instanceof WC_Product ) {
+	return;
+}
+
 echo '= ' . esc_html( $email_heading ) . " =\n\n";
 
 $product_name  = $product->get_name();
@@ -33,4 +38,3 @@ echo "\n\n";
 echo "\n=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\n\n";
 
 echo wp_strip_all_tags( apply_filters( 'woocommerce_email_footer_text', get_option( 'woocommerce_email_footer_text' ) ) );
-

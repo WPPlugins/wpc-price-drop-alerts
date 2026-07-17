@@ -16,6 +16,7 @@ if ( ! class_exists( 'WPCPD' ) ) {
 			$this->version     = WPCPD_VERSION;
 
 			$this->load_dependencies();
+			$this->set_locale();
 			$this->define_admin_hooks();
 			$this->define_public_hooks();
 			$this->define_wc_email_hooks();
@@ -31,6 +32,18 @@ if ( ! class_exists( 'WPCPD' ) ) {
 			$this->loader = new WPCPD_Loader();
 		}
 
+		private function set_locale() {
+			$this->loader->add_action( 'plugins_loaded', $this, 'load_plugin_textdomain' );
+		}
+
+		public function load_plugin_textdomain() {
+			load_plugin_textdomain(
+				'wpc-price-drop-alerts',
+				false,
+				dirname( dirname( plugin_basename( __FILE__ ) ) ) . '/languages/'
+			);
+		}
+
 		private function define_admin_hooks() {
 			$plugin_admin = new WPCPD_Admin( $this->get_plugin_name(), $this->get_version() );
 			$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_styles' );
@@ -40,7 +53,7 @@ if ( ! class_exists( 'WPCPD' ) ) {
 			$this->loader->add_filter( 'set-screen-option', $plugin_admin, 'set_screen_option', 10, 3 );
 			$this->loader->add_filter( 'plugin_action_links_' . plugin_basename( WPCPD_FILE ), $plugin_admin, 'plugin_action_links' );
 			$this->loader->add_action( 'wp_ajax_wpcpd_admin_unsubscribe', $plugin_admin, 'handle_admin_unsubscribe' );
-
+			$this->loader->add_action( 'wp_ajax_wpcpd_setup_telegram_webhook', $plugin_admin, 'handle_setup_telegram_webhook' );
 		}
 
 		private function define_public_hooks() {
@@ -54,7 +67,8 @@ if ( ! class_exists( 'WPCPD' ) ) {
 			// Tracking handler
 			$this->loader->add_action( 'init', $plugin_public, 'handle_tracking' );
 
-
+			// Telegram Webhook handler
+			$this->loader->add_action( 'init', $plugin_public, 'handle_telegram_webhook' );
 
 			// AJAX handlers for subscription
 			$this->loader->add_action( 'wp_ajax_wpcpd_subscribe', $plugin_public, 'handle_subscription' );
@@ -91,7 +105,7 @@ if ( ! class_exists( 'WPCPD' ) ) {
 
 		public function register_wc_email_classes( $email_classes ) {
 			require_once plugin_dir_path( __FILE__ ) . 'class-wpcpd-email.php';
-			$email_classes['wpcpd_customer_notification'] = new WPCPD_Customer_Notification();
+			$email_classes['wpcpd_customer_notification'] = new WC_Email_WPCPD_Customer_Notification();
 
 			return $email_classes;
 		}

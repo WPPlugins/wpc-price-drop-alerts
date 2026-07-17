@@ -121,6 +121,16 @@ $current_price = $product->get_price();
                                 <span><?php echo esc_html( $button_txt ); ?></span>
                             </button>
                         </div>
+
+                        <?php if ( ( $settings['enable_telegram'] ?? 'no' ) === 'yes' && ! empty( $settings['telegram_bot_username'] ) && ! ( isset( $is_modal ) && $is_modal ) ) : ?>
+                            <button type="button" class="wpcpd-telegram-button"
+                                    title="<?php esc_attr_e( 'Subscribe via Telegram', 'wpc-price-drop-alerts' ); ?>">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" width="18" height="18"
+                                     fill="#ffffff">
+                                    <path d="M446.7 98.6l-67.6 318.8c-5.1 22.5-18.4 28.1-37.3 17.5l-103-75.9-49.7 47.8c-5.5 5.5-10.1 10.1-20.7 10.1l7.4-104.9 190.9-172.5c8.3-7.4-1.8-11.5-12.9-4.1L117.8 284 16.2 252.2c-22.1-6.9-22.5-22.1 4.6-32.7L418.2 66.4c18.4-6.9 34.5 4.1 28.5 32.2z"/>
+                                </svg>
+                            </button>
+                        <?php endif; ?>
                     </div>
                 </form>
 
@@ -128,4 +138,36 @@ $current_price = $product->get_price();
         <?php endif; ?>
     </div>
 
+    <?php if ( ( $settings['enable_telegram'] ?? 'no' ) === 'yes' && ! empty( $settings['telegram_bot_username'] ) ) : ?>
+        <?php if ( isset( $is_modal ) && $is_modal ) : ?>
+            <div class="wpcpd-telegram-direct">
+                <h3 class="wpcpd-telegram-direct-title"><?php esc_html_e( 'Subscribe via Telegram', 'wpc-price-drop-alerts' ); ?></h3>
+                <p class="wpcpd-telegram-direct-desc"><?php esc_html_e( 'Scan the QR code below to subscribe to price-drop notifications via our Telegram bot.', 'wpc-price-drop-alerts' ); ?></p>
+                <div class="wpcpd-telegram-qr-code"
+                     data-bot="<?php echo esc_attr( $settings['telegram_bot_username'] ); ?>">
+                    <!-- QR code will be generated here via JS -->
+                </div>
+                <div class="wpcpd-telegram-link">
+                    <a href="https://t.me/<?php echo esc_attr( $settings['telegram_bot_username'] ); ?>" target="_blank"
+                       class="button"><?php esc_html_e( 'Open in Telegram', 'wpc-price-drop-alerts' ); ?></a>
+                </div>
+            </div>
+        <?php else : ?>
+            <div class="wpcpd-telegram-modal" style="display: none;">
+                <div class="wpcpd-telegram-modal-content">
+                    <span class="wpcpd-telegram-modal-close">&times;</span>
+                    <h3><?php esc_html_e( 'Subscribe via Telegram', 'wpc-price-drop-alerts' ); ?></h3>
+                    <p><?php esc_html_e( 'Scan the QR code below to subscribe to price-drop notifications via our Telegram bot.', 'wpc-price-drop-alerts' ); ?></p>
+                    <div class="wpcpd-telegram-qr-code"
+                         data-bot="<?php echo esc_attr( $settings['telegram_bot_username'] ); ?>">
+                        <!-- QR code will be generated here via JS -->
+                    </div>
+                    <div class="wpcpd-telegram-link">
+                        <a href="#" target="_blank"
+                           class="button"><?php esc_html_e( 'Open in Telegram', 'wpc-price-drop-alerts' ); ?></a>
+                    </div>
+                </div>
+            </div>
+        <?php endif; ?>
+    <?php endif; ?>
 </div>

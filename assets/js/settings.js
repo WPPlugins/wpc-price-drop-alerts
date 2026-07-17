@@ -29,6 +29,26 @@
             $('.wpcpd-tab[data-target="' + hash + '"]').trigger('click');
         }
 
+        // Setup Webhook
+        $('#wpcpd-setup-webhook').on('click', function (e) {
+            e.preventDefault();
+            var $btn = $(this);
+            var $status = $('#wpcpd-webhook-status');
+
+            $btn.prop('disabled', true).text('Setting up...');
+            $status.text('').css('color', 'inherit');
+
+            $.post(ajaxurl, {
+                action: 'wpcpd_setup_telegram_webhook'
+            }, function (response) {
+                if (response.success) {
+                    $status.text(response.data.message).css('color', '#059669');
+                } else {
+                    $status.text(response.data.message).css('color', '#dc2626');
+                }
+                $btn.prop('disabled', false).text('Setup/Update Webhook');
+            });
+        });
     });
 
 })(jQuery);

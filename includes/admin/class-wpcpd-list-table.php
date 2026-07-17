@@ -52,6 +52,8 @@ class WPCPD_List_Table extends WP_List_Table {
 
 				if ( ! empty( $item['user_email'] ) ) {
 					$email_html = $user_link ? sprintf( '<a href="%s"><strong>%s</strong></a>', esc_url( $user_link ), esc_html( $item['user_email'] ) ) : esc_html( $item['user_email'] );
+				} elseif ( ! empty( $item['telegram_username'] ) ) {
+					$email_html = sprintf( '<strong>Telegram: @%s</strong>', esc_html( $item['telegram_username'] ) );
 				} else {
 					$email_html = '-';
 				}
@@ -91,11 +93,11 @@ class WPCPD_List_Table extends WP_List_Table {
 
 				if ( $item['status'] === 'pending' && ! $item['clicked_at'] ) {
 					$status_html .= sprintf(
-					'<br><a href="#" class="wpcpd-admin-unsubscribe" data-id="%d" data-nonce="%s">%s</a>',
-					$item['id'],
-					wp_create_nonce( 'wpcpd_admin_unsub_nonce' ),
-					__( 'Unsubscribe', 'wpc-price-drop-alerts' )
-				);
+						'<br><a href="#" class="wpcpd-admin-unsubscribe" data-id="%d" data-nonce="%s">%s</a>',
+						$item['id'],
+						wp_create_nonce( 'wpcpd_admin_unsub_nonce' ),
+						__( 'Unsubscribe', 'wpc-price-drop-alerts' )
+					);
 				}
 
 				return $status_html;
@@ -244,7 +246,8 @@ class WPCPD_List_Table extends WP_List_Table {
 		$search = isset( $_REQUEST['s'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['s'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- WP_List_Table search, no nonce needed.
 		if ( ! empty( $search ) ) {
 			$where .= $wpdb->prepare(
-				" AND (user_email LIKE %s OR product_id IN (SELECT ID FROM {$wpdb->posts} WHERE post_title LIKE %s))",
+				" AND (user_email LIKE %s OR telegram_username LIKE %s OR product_id IN (SELECT ID FROM {$wpdb->posts} WHERE post_title LIKE %s))",
+				'%' . $wpdb->esc_like( $search ) . '%',
 				'%' . $wpdb->esc_like( $search ) . '%',
 				'%' . $wpdb->esc_like( $search ) . '%'
 			);

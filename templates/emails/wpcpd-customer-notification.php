@@ -5,6 +5,11 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// Guard: ensure product object is valid before rendering.
+if ( ! $product instanceof WC_Product ) {
+	return;
+}
+
 do_action( 'woocommerce_email_header', $email_heading, $email );
 
 $product_name  = $product->get_name();
