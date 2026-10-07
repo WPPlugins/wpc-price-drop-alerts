@@ -427,7 +427,17 @@ $settings = get_option( 'wpcpd_settings', [] );
 
     <!-- ── SUBMIT ──────────────────────────────────────────────────── -->
     <div class="wpcpd-submit-row">
-        <?php submit_button( __( 'Save Settings', 'wpc-price-drop-alerts' ), 'primary wpcpd-btn-primary', 'submit', false ); ?>
+        <?php
+        submit_button( __( 'Save Settings', 'wpc-price-drop-alerts' ), 'primary wpcpd-btn-primary', 'submit', false );
+
+        if ( function_exists( 'wpc_last_saved' ) ) {
+            wpc_last_saved( $settings );
+        }
+        ?>
+        <a class="wpclever_export wpcpd-export-btn"
+           data-key="wpcpd_settings"
+           data-name="<?php esc_attr_e( 'WPC Price Drop Alerts Settings', 'wpc-price-drop-alerts' ); ?>"><span
+                    class="dashicons dashicons-database-export"></span> <?php esc_html_e( 'Import / Export', 'wpc-price-drop-alerts' ); ?></a>
     </div>
 
 </form>

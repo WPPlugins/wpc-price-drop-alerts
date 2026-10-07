@@ -3,7 +3,7 @@ Contributors: wpclever
 Donate link: https://wpclever.net/
 Tags: woocommerce, price drop, notifications, price alert, price tracker
 Tested up to: 7.1
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -50,6 +50,9 @@ Please try other plugins from us:
 3.  Go to `Price Drop Alerts (PDA)` to configure options.
 
 == Changelog ==
+
+= 1.1.2 =
+* Fixed: Minor CSS/JS issues in the backend
 
 = 1.1.1 =
 * Fixed: Minor CSS/JS issues in the backend

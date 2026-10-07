@@ -50,6 +50,7 @@ if ( ! class_exists( 'WPCPD' ) ) {
 			$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_scripts' );
 			$this->loader->add_action( 'admin_menu', $plugin_admin, 'add_plugin_admin_menu' );
 			$this->loader->add_action( 'admin_init', $plugin_admin, 'register_settings' );
+			$this->loader->add_filter( 'pre_update_option', $plugin_admin, 'last_saved', 10, 2 );
 			$this->loader->add_filter( 'set-screen-option', $plugin_admin, 'set_screen_option', 10, 3 );
 			$this->loader->add_filter( 'plugin_action_links_' . plugin_basename( WPCPD_FILE ), $plugin_admin, 'plugin_action_links' );
 			$this->loader->add_action( 'wp_ajax_wpcpd_admin_unsubscribe', $plugin_admin, 'handle_admin_unsubscribe' );

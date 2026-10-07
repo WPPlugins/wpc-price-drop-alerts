@@ -443,6 +443,15 @@ class WPCPD_Admin {
         );
     }
 
+    public function last_saved( $value, $option ) {
+        if ( $option == 'wpcpd_settings' ) {
+            $value['_last_saved']    = current_time( 'timestamp' );
+            $value['_last_saved_by'] = get_current_user_id();
+        }
+
+        return $value;
+    }
+
     public function form_title_callback() {
         $settings = get_option( 'wpcpd_settings' );
         $value    = $settings['form_title'] ?? esc_attr__( 'Want to be notified when this product drops in price?', 'wpc-price-drop-alerts' );

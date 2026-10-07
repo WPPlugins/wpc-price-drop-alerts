@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WPC Price Drop Alerts for WooCommerce 1.1.1\n"
+"Project-Id-Version: WPC Price Drop Alerts for WooCommerce 1.1.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpc-price-drop-alerts\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-08T07:00:35+00:00\n"
+"POT-Creation-Date: 2026-10-07T08:27:08+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wpc-price-drop-alerts\n"
@@ -26,7 +26,7 @@ msgstr ""
 
 #. Description of the plugin
 #: wpc-price-drop-alerts.php
-#: includes/admin/class-wpcpd-admin.php:626
+#: includes/admin/class-wpcpd-admin.php:635
 msgid "Automated price drop notifications for WooCommerce customers."
 msgstr ""
 
@@ -125,7 +125,7 @@ msgid "Unsubscribe Link Text"
 msgstr ""
 
 #: includes/admin/class-wpcpd-admin.php:376
-#: includes/admin/class-wpcpd-admin.php:490
+#: includes/admin/class-wpcpd-admin.php:499
 #: includes/public/class-wpcpd-public.php:33
 msgid "Are you sure you want to unsubscribe?"
 msgstr ""
@@ -168,44 +168,44 @@ msgstr ""
 msgid "Admin Notification Telegram Content"
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:448
+#: includes/admin/class-wpcpd-admin.php:457
 #: includes/admin/partials/admin-settings.php:116
 #: includes/public/partials/subscription-form.php:59
 msgid "Want to be notified when this product drops in price?"
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:454
+#: includes/admin/class-wpcpd-admin.php:463
 #: includes/public/class-wpcpd-public.php:35
 #: includes/public/class-wpcpd-public.php:516
 #: includes/public/partials/subscription-form.php:62
 msgid "Notify Me"
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:460
+#: includes/admin/class-wpcpd-admin.php:469
 #: includes/public/class-wpcpd-public.php:34
 #: includes/public/partials/subscription-form.php:63
 #: includes/public/partials/subscription-form.php:92
 msgid "Email address"
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:466
+#: includes/admin/class-wpcpd-admin.php:475
 #: includes/public/class-wpcpd-public.php:38
 #: includes/public/partials/subscription-form.php:64
 #: includes/public/partials/subscription-form.php:98
 msgid "Price"
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:472
+#: includes/admin/class-wpcpd-admin.php:481
 msgid "You have been successfully subscribed to this product price drop notifier."
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:478
+#: includes/admin/class-wpcpd-admin.php:487
 #: includes/public/class-wpcpd-public.php:37
 #: includes/public/partials/subscription-form.php:60
 msgid "You are already subscribed to this product."
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:484
+#: includes/admin/class-wpcpd-admin.php:493
 #: includes/admin/class-wpcpd-list-table.php:99
 #: includes/admin/class-wpcpd-list-table.php:166
 #: includes/admin/partials/admin-settings.php:175
@@ -215,123 +215,123 @@ msgstr ""
 msgid "Unsubscribe"
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:496
-#: includes/admin/class-wpcpd-admin.php:696
+#: includes/admin/class-wpcpd-admin.php:505
+#: includes/admin/class-wpcpd-admin.php:705
 #: includes/public/class-wpcpd-public.php:395
 msgid "Unsubscribed successfully."
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:505
+#: includes/admin/class-wpcpd-admin.php:514
 msgid "Enable Telegram subscription option."
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:512
+#: includes/admin/class-wpcpd-admin.php:521
 msgid "Enter your Telegram Bot Token from @BotFather."
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:519
+#: includes/admin/class-wpcpd-admin.php:528
 msgid "Enter your Telegram Bot Username (without @)."
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:525
+#: includes/admin/class-wpcpd-admin.php:534
 msgid "This URL is automatically generated for shared bot support and is not stored in the database."
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:532
+#: includes/admin/class-wpcpd-admin.php:541
 msgid "One email address per line. Use * as wildcard (e.g. *@badsite.com). Subscriptions from these emails will be blocked."
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:539
+#: includes/admin/class-wpcpd-admin.php:548
 msgid "One IP address per line. Use * as wildcard (e.g. 123.45.67.*). Subscriptions from these IP addresses will be blocked."
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:546
+#: includes/admin/class-wpcpd-admin.php:555
 #: includes/admin/partials/admin-settings.php:78
 msgid "Emails to receive notifications when someone subscribes. Separate multiple emails by a semicolon (;)."
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:553
+#: includes/admin/class-wpcpd-admin.php:562
 #: includes/admin/partials/admin-settings.php:91
 msgid "Placeholders: {product_name}, {product_sku}, {product_url}, {target_price}, {subscriber_info}, {site_name}"
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:560
+#: includes/admin/class-wpcpd-admin.php:569
 #: includes/admin/partials/admin-settings.php:335
 msgid "Telegram Chat IDs to receive notifications when someone subscribes. Separate multiple IDs by a semicolon (;). Use @userinfobot to find your ID."
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:567
+#: includes/admin/class-wpcpd-admin.php:576
 #: includes/admin/partials/admin-settings.php:348
 msgid "Placeholders: {product_name}, {product_sku}, {product_url}, {target_price}, {subscriber_info}, {site_name}. This message will be sent as a single line."
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:574
+#: includes/admin/class-wpcpd-admin.php:583
 #: includes/admin/partials/admin-settings.php:65
 msgid "The minimum price a user can choose, as a percentage of the current price. 0 means no limit."
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:582
+#: includes/admin/class-wpcpd-admin.php:591
 msgid "Automatically display the subscription form on product pages. If disabled, you can still use the <code>[wpcpd_form]</code> shortcode to place the form anywhere."
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:588
-#: includes/admin/class-wpcpd-admin.php:667
-#: includes/admin/class-wpcpd-admin.php:757
+#: includes/admin/class-wpcpd-admin.php:597
+#: includes/admin/class-wpcpd-admin.php:676
+#: includes/admin/class-wpcpd-admin.php:766
 msgid "Statistics"
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:602
-#: includes/admin/class-wpcpd-admin.php:663
-#: includes/admin/class-wpcpd-admin.php:758
+#: includes/admin/class-wpcpd-admin.php:611
+#: includes/admin/class-wpcpd-admin.php:672
+#: includes/admin/class-wpcpd-admin.php:767
 msgid "Subscribers"
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:607
+#: includes/admin/class-wpcpd-admin.php:616
 msgid "Search"
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:618
-#: includes/admin/class-wpcpd-admin.php:659
-#: includes/admin/class-wpcpd-admin.php:756
+#: includes/admin/class-wpcpd-admin.php:627
+#: includes/admin/class-wpcpd-admin.php:668
+#: includes/admin/class-wpcpd-admin.php:765
 msgid "Settings"
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:625
+#: includes/admin/class-wpcpd-admin.php:634
 msgid "WPC Price Drop Alerts"
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:642
+#: includes/admin/class-wpcpd-admin.php:651
 msgid "Premium"
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:679
-#: includes/admin/class-wpcpd-admin.php:707
+#: includes/admin/class-wpcpd-admin.php:688
+#: includes/admin/class-wpcpd-admin.php:716
 msgid "Invalid permissions."
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:684
+#: includes/admin/class-wpcpd-admin.php:693
 #: includes/public/class-wpcpd-public.php:369
 msgid "Invalid request."
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:698
+#: includes/admin/class-wpcpd-admin.php:707
 #: includes/public/class-wpcpd-public.php:398
 msgid "Failed to unsubscribe."
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:714
+#: includes/admin/class-wpcpd-admin.php:723
 msgid "Bot Token is missing."
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:729
+#: includes/admin/class-wpcpd-admin.php:738
 msgid "Webhook setup successfully!"
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:731
+#: includes/admin/class-wpcpd-admin.php:740
 msgid "Failed to setup webhook."
 msgstr ""
 
-#: includes/admin/class-wpcpd-admin.php:739
+#: includes/admin/class-wpcpd-admin.php:748
 msgid "Notifications per page"
 msgstr ""
 
@@ -649,8 +649,16 @@ msgstr ""
 msgid "Placeholders: {product_name}, {current_price}, {product_url}"
 msgstr ""
 
-#: includes/admin/partials/admin-settings.php:430
+#: includes/admin/partials/admin-settings.php:431
 msgid "Save Settings"
+msgstr ""
+
+#: includes/admin/partials/admin-settings.php:439
+msgid "WPC Price Drop Alerts Settings"
+msgstr ""
+
+#: includes/admin/partials/admin-settings.php:440
+msgid "Import / Export"
 msgstr ""
 
 #: includes/class-wpcpd-email.php:25

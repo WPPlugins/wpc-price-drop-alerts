@@ -15,13 +15,15 @@
 
 /* ──── Wrap ─────────────────────────────────────────────────── */
 .wpcpd-settings-wrap {
-    font-family: 'Inter', -apple-system, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    width: 90%;
     max-width: 960px;
     margin: 20px auto;
     color: var(--wpcpd-text);
 }
 
 .wpcpd-settings-wrap.wpcpd-full-width {
+    width: calc(100% - 20px);
     max-width: 100% !important;
     margin: 20px 20px 20px 0;
 }
@@ -48,6 +50,7 @@
 
 .wpcpd-nav-container {
     display: flex;
+    margin-bottom: -2px;
 }
 
 .wpcpd-nav-item {
@@ -597,31 +600,72 @@
 }
 
 /* ──── Inputs ──────────────────────────────────────────────── */
-.wpcpd-input,
-.wpcpd-select,
-.wpcpd-textarea {
-    width: 100%;
-    max-width: 480px;
-    border: 1.5px solid var(--wpcpd-border);
-    border-radius: 7px;
-    padding: 9px 13px;
+.wpcpd-form-table select,
+.wpcpd-form-table input[type="text"],
+.wpcpd-form-table input[type="number"],
+.wpcpd-form-table input[type="url"],
+.wpcpd-form-table input[type="password"],
+.wpcpd-form-table textarea {
+    min-width: 200px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 13px;
+    color: #374151;
+    background-color: #fff;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    transition: border-color 0.2s, box-shadow 0.2s;
     font-family: inherit;
-    font-size: 13.5px;
-    color: var(--wpcpd-text);
-    background: #fff;
-    transition: border-color .15s, box-shadow .15s;
+    outline: none;
+    max-width: 480px;
+    width: 100%;
+}
+
+.wpcpd-form-table select:focus,
+.wpcpd-form-table input[type="text"]:focus,
+.wpcpd-form-table input[type="number"]:focus,
+.wpcpd-form-table input[type="url"]:focus,
+.wpcpd-form-table input[type="password"]:focus,
+.wpcpd-form-table textarea:focus {
+    border-color: var(--wpcpd-primary);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
     outline: none;
 }
 
-.wpcpd-input:focus,
-.wpcpd-select:focus,
-.wpcpd-textarea:focus {
+.wpcpd-form-table input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--wpcpd-primary);
+}
+
+/* === Select2 / selectWoo === */
+.wpcpd-settings-wrap .select2-container,
+.wpclever_settings_page .select2-container {
+    width: 320px !important;
+    max-width: 100%;
+}
+.wpcpd-settings-wrap .select2-container--default .select2-selection--multiple,
+.wpcpd-settings-wrap .select2-container--default .select2-selection--single {
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    min-height: 32px;
+    padding: 2px 8px;
+    background-color: #fff;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.wpcpd-settings-wrap .select2-container--default.select2-container--focus .select2-selection--multiple,
+.wpcpd-settings-wrap .select2-container--default.select2-container--focus .select2-selection--single {
     border-color: var(--wpcpd-primary);
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, .12);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    outline: none;
+}
+.wpcpd-settings-wrap .select2-container--default .select2-search__field {
+    outline: none !important;
 }
 
 .wpcpd-input-sm {
-    max-width: 100px;
+    max-width: 100px !important;
 }
 
 .wpcpd-textarea {
@@ -660,6 +704,54 @@
 /* ──── Submit row ──────────────────────────────────────────── */
 .wpcpd-submit-row {
     margin-top: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.wpcpd-submit-row .wpc-last-saved {
+    color: #6b7280;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.wpcpd-submit-row .wpc-last-saved .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    color: var(--wpcpd-primary);
+}
+
+.wpcpd-export-btn {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    border: 1px solid #d1d5db;
+    color: #64748b;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.wpcpd-export-btn .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    line-height: 16px;
+}
+
+.wpcpd-export-btn:hover {
+    border-color: var(--wpcpd-primary);
+    color: var(--wpcpd-primary);
+    background: #f8fafc;
 }
 
 /* ──── Responsive ──────────────────────────────────────────── */
