@@ -8,17 +8,17 @@ Author URI: https://wpclever.net
 Text Domain: wpc-price-drop-alerts
 Domain Path: /languages/
 Requires Plugins: woocommerce
-Version: 1.1.2
+Version: 1.1.3
 Requires at least: 6.2
 WC requires at least: 4.0
-WC tested up to: 11.1
+WC tested up to: 11.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 */
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCPD_VERSION' ) && define( 'WPCPD_VERSION', '1.1.2' );
+! defined( 'WPCPD_VERSION' ) && define( 'WPCPD_VERSION', '1.1.3' );
 ! defined( 'WPCPD_FILE' ) && define( 'WPCPD_FILE', __FILE__ );
 ! defined( 'WPCPD_URI' ) && define( 'WPCPD_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WPCPD_DIR' ) && define( 'WPCPD_DIR', plugin_dir_path( __FILE__ ) );
